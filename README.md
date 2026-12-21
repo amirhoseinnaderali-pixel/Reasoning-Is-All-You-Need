@@ -50,6 +50,10 @@ With only four distinct tasks, statistical power is limited and conclusions shou
 
 The study is recorded as completed, but the full task-level run archive is not committed publicly. For that reason, this README does not claim a numerical winner or reproduce aggregate accuracy percentages that cannot be checked from the public artifacts. The older historical files are retained as provenance and should not be confused with the current controlled comparison.
 
+## What the offline tests verify
+
+Run `python -m pytest -q` from the repository root to check the candidate selector and output comparison. A missing reference answer, a timeout or a failed process cannot count as a correct empty answer. The tests do not run an external model or establish benchmark accuracy.
+
 ## Run
 
 Install dependencies and configure the credentials for the model backend you use:
