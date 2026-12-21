@@ -1,6 +1,7 @@
 
 
 import os
+from cttr_vps.evaluation import matches_output
 import subprocess
 import tempfile
 import shutil
@@ -369,22 +370,6 @@ class CppSandbox:
        
 
     
-_GOOGLE_API_KEY = (
-    
-        "AIzaSyD4-OYglZP9aqgtvLiJ5zLdWWmWMYMWENQ", 
-        "AIzaSyAcuYSRxIu7Ikq5oaiYSp85ZhD6ned5GWI",
-        "AIzaSyB3geZNufz1qM92gAxJpIzK0M3FOyzoStk",
-        "AIzaSyDANYHSgMUfyzNNG94L2RaL8kAHh4dkvTM",
-)
-_OLLAMA_API_KEY = (
-    "66b7ca3198584136a86660733672b5ab.NO-wYz2AeqN7Bf0rRSrLkb0H",
-        "3423a52360bf468588b6c80e6957ea1d.nQBGpbmZzCvwWysfb6ORjbGd",
-        "77408cf3484946d8bb8cf37220ad2721.837tfoOLJmV3FEka43ozQlZF",
-        "9c75046d041a4dca811fd2eaaf3e5696.RH4yyGnyj-qwU8BLCRSr4j7P"
-
-)
-
-
 def _build_model_configs() -> List[Dict[str, str]]:
     configs: List[Dict[str, str]] = []
     for model_name in IMPLEMENTATION_MODELS:
@@ -791,9 +776,9 @@ Return ONLY the fixed C++ code in ```cpp blocks."""
         
         # Code compiles - run tests
         test_results = []
-        all_passed = True
+        all_passed = bool(tests)
         
-        for test in tests[:3]:  # Run first 3 tests
+        for test in tests:
             test_input = test.get("input", "")
             expected_output = test.get("expected_output", "")
             
@@ -802,7 +787,7 @@ Return ONLY the fixed C++ code in ```cpp blocks."""
             actual_output = exec_result["output"].strip()
             # Convert expected_output to string before calling strip()
             expected_str = str(expected_output).strip()
-            passed = actual_output == expected_str
+            passed = matches_output(exec_result, test)
             
             test_results.append({
                 "input": test_input,
@@ -1154,7 +1139,7 @@ async def phase3_4_parallel_optimization(
             total_time = 0.0
             total_memory = 0.0
             test_count = 0
-            all_passed = True
+            all_passed = bool(tests)
             
             for test in tests:
                 exec_result = sandbox.execute(test.get("input", ""))
@@ -1163,12 +1148,8 @@ async def phase3_4_parallel_optimization(
                     total_memory += exec_result["memory_mb"]
                     test_count += 1
                     
-                    # Check if output matches (if expected output is provided)
-                    expected = test.get("expected_output", "")
-                    if expected:
-                        actual = exec_result["output"].strip()
-                        if actual != expected.strip():
-                            all_passed = False
+                    if not matches_output(exec_result, test):
+                        all_passed = False
                 else:
                     all_passed = False
                     break
@@ -1528,11 +1509,7 @@ async def cpp_pipeline(
 
 
 if __name__ == "__main__":
-    # Set API keys as environment variables before running:
-    # export GOOGLE_API_KEY="your-google-genai-key"
-    # export OLLAMA_API_KEY="optional-if-your-endpoint-requires-it"
-
-
+    # Configure GOOGLE_API_KEY and OLLAMA_API_KEY outside the repository.
 
     problem = "You are given a list of n integers, and you need to find the k-th largest element in the list. The k-th largest element is the element that would appear in the k-th position if the list were sorted in descending order."
     plan = "To find the k-th largest element in the list, we can use the following steps: 1. Sort the list in descending order. 2. Return the element at the k-th position."

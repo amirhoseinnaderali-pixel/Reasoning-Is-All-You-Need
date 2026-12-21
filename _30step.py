@@ -27,11 +27,13 @@ import asyncio
 import json
 import re
 import os
+from cttr_vps.evaluation import matches_output
 from datetime import datetime
 from cpp_pipe import (
     call_model_with_retry____________________________________________,
     extract_code_from_response,
     ExecutionMetrics,
+    execute_and_fix,
     ModelConfig,
     PhaseResult,
     log_step,
@@ -43,114 +45,6 @@ from cpp_pipe import (
 api_key_google_list = [
     key.strip() for key in os.getenv("GOOGLE_API_KEYS", "").split(",") if key.strip()
 ]
-        all_passed = True
-        
-        for test in tests:  # Run all supplied tests
-            test_input = test.get("input", "")
-            expected_output = test.get("expected_output", "")
-            
-            exec_result = sandbox.execute(test_input)
-            
-            actual_output = exec_result["output"].strip()
-            # Convert expected_output to string before calling strip()
-            expected_str = str(expected_output).strip()
-            passed = actual_output == expected_str
-            
-            test_results.append({
-                "input": test_input,
-                "expected": expected_output,
-                "actual": actual_output,
-                "passed": passed,
-                "error": exec_result["error"]
-            })
-            
-            if not passed:
-                all_passed = False
-        
-        if all_passed:
-            # All tests passed!
-            metrics = ExecutionMetrics(
-                success=True,
-                output="All tests passed",
-                error="",
-                time_ms=(time.time() - start_time) * 1000,
-                memory_mb=test_results[0].get("memory_mb", 0) if test_results else 0,
-                timeout=False,
-                iteration=iteration,
-                model_used=model_config["name"],
-                test_passed=True,
-                timestamp=datetime.now().isoformat()
-            )
-            return code, metrics
-        
-        # Some tests failed - ask model to fix
-        failed_tests = [t for t in test_results if not t["passed"]]
-        
-        system_prompt = "You are a C++ expert. Fix code to pass all test cases."
-        
-        user_prompt = f"""Problem:
-{problem}
-
-Current C++ Code:
-```cpp
-{code}
-```
-
-Failed Test Cases:
-"""
-        for i, test in enumerate(failed_tests[:2]):  # Show first 2 failures
-            user_prompt += f"""
-Test {i+1}:
-Input: {test['input']}
-Expected: {test['expected']}
-Actual: {test['actual']}
-Error: {test['error']}
-"""
-        
-        user_prompt += """
-Fix the code to pass all test cases correctly.
-Return ONLY the fixed C++ code in ```cpp blocks."""
-        
-        try:
-            response = await call_model_with_retry____________________________________________(
-                provider=model_config["provider"],
-                model=model_config["model"],
-                prompt=user_prompt,
-                system_prompt=system_prompt,
-                temperature=0.3
-            )
-            
-            fixed_code = extract_code_from_response(response)
-            
-            metrics = ExecutionMetrics(
-                success=True,
-                output=f"{len(failed_tests)} tests failed",
-                error="",
-                time_ms=(time.time() - start_time) * 1000,
-                memory_mb=0.0,
-                timeout=False,
-                iteration=iteration,
-                model_used=model_config["name"],
-                test_passed=False,
-                timestamp=datetime.now().isoformat()
-            )
-            
-            return fixed_code, metrics
-            
-        except Exception as e:
-            metrics = ExecutionMetrics(
-                success=False,
-                output="",
-                error=f"Model error: {str(e)}",
-                time_ms=(time.time() - start_time) * 1000,
-                memory_mb=0.0,
-                timeout=False,
-                iteration=iteration,
-                model_used=model_config["name"],
-                test_passed=False,
-                timestamp=datetime.now().isoformat()
-            )
-            return code, metrics
 
 
 async def phase2_iterative_fixing(
@@ -333,7 +227,7 @@ Return ONLY the fixed C++ code in ```cpp blocks."""
         # کد کامپایل شد - اجرای تست‌ها
         print(f"  ✅ Compilation successful!")
         test_results = []
-        all_passed = True
+        all_passed = bool(tests)
         
         print(f"  🧪 Running {len(tests)} test case(s)...")
         for i, test in enumerate(tests, 1):
@@ -344,7 +238,7 @@ Return ONLY the fixed C++ code in ```cpp blocks."""
             
             actual_output = exec_result["output"].strip()
             expected_str = str(expected_output).strip()
-            passed = actual_output == expected_str
+            passed = matches_output(exec_result, test)
             
             test_results.append({
                 "input": test_input,
@@ -788,7 +682,7 @@ int main() {
                 code=code,
                 tests=test,
                 problem="",
-                api_key_google=api_key_google_list[1]
+                api_key_google=api_key_google_list[1] if len(api_key_google_list) > 1 else None
             )
             
             # بررسی نتیجه

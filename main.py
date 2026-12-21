@@ -1,6 +1,7 @@
 
 from planning import planning
 import os
+from cttr_vps.evaluation import matches_output
 import json
 from _30step import _30step
 from cpp_pipe import phase1_initial_code_generation
@@ -151,7 +152,7 @@ async def select_best_code_by_tests(candidate_codes: list, tests: list, output_d
                         result = sandbox.execute(test.get("input", ""))
                         actual = result.get("output", "").strip()
                         expected = str(test.get("expected_output", "")).strip()
-                        ok = actual == expected
+                        ok = matches_output(result, test)
                         passed += int(ok)
                         test_rows.append({"test_index": test_idx, "passed": ok, "expected": expected, "actual": actual, "error": result.get("error", "")})
                 else:
@@ -170,7 +171,7 @@ async def select_best_code_by_tests(candidate_codes: list, tests: list, output_d
         json.dump({"selection_rule": "objective execution-test pass count", "evaluations": evaluations, "selected_candidate_index": evaluations[best_index]["candidate_index"]}, f, indent=2)
     return selected, evaluations
 
-def optimizerrr(code_list: list,output_dir: str): 
+async def optimizerrr(code_list: list, output_dir: str):
     best_code = await optimizer(code_list,output_dir=output_dir)
     return best_code
 
@@ -384,19 +385,8 @@ Find an optimal routing plan that:
 
     """
     output_dir="Amirhosein_nadeerali"
-    api_key_google_list =[
-        "AIzaSyBXC7krDh4mvI4VPKFUHpmkDrEcigOE00o",
-        "AIzaSyAiSR_exmQehaC7Q0HPnuQUhr0S9jCtQFs",
-        "AIzaSyAVhlHdikARNiTbyJLEBtExGBJPTCWucOg",
-        "AIzaSyBt9wnZwb6gGm13gXIDLAs01JuF3PoSnBw",
-    ]
-    api_key_ollama_list =[
-        "66b7ca3198584136a86660733672b5ab.NO-wYz2AeqN7Bf0rRSrLkb0H",
-        "3423a52360bf468588b6c80e6957ea1d.nQBGpbmZzCvwWysfb6ORjbGd",
-        "77408cf3484946d8bb8cf37220ad2721.837tfoOLJmV3FEka43ozQlZF",
-        "9c75046d041a4dca811fd2eaaf3e5696.RH4yyGnyj-qwU8BLCRSr4j7P"
-
-
+    api_key_ollama_list = [
+        key.strip() for key in os.getenv("OLLAMA_API_KEYS", "").split(",") if key.strip()
     ]
     list_files=[
         "planning_results1.json",
