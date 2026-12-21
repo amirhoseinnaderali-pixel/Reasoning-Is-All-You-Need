@@ -1,9 +1,10 @@
-# CTTR-VPS
-## Collective Test-Time Reasoning for Verified Program Synthesis
+# CTTR-VPS · Collective test-time reasoning for C++ program synthesis
 
 CTTR-VPS investigates whether **multi-model planning, candidate selection, and execution-based debugging** can improve the correctness of generated C++ solutions to IOI-style programming problems.
 
 **Status:** The repository records a completed study. The public repository does not include the full task-level raw run archive, so aggregate accuracy claims cannot currently be independently reconstructed.
+
+The example plans and C++ programs illustrate individual stages. To inspect the reliability of execution labels, see the [separate VMAR-PS evaluator audit](https://github.com/amirhoseinnaderali-pixel/multi-agent-react-sandbox).
 
 ## How it works
 
