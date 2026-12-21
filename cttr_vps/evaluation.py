@@ -3,6 +3,18 @@ from __future__ import annotations
 from typing import Any
 
 
+def matches_output(result: dict[str, Any], test: dict[str, Any]) -> bool:
+    """An absent answer or failed execution cannot satisfy an empty oracle."""
+    expected = test.get("expected_output", test.get("output"))
+    return (
+        expected is not None
+        and result.get("success") is True
+        and not result.get("timeout")
+        and result.get("output") is not None
+        and str(result["output"]).strip() == str(expected).strip()
+    )
+
+
 def evaluate_candidate(code: str, tests: list[dict[str, Any]], timeout_s: float = 5.0, memory_mb: int = 512) -> dict[str, Any]:
     from cpp_pipe import CppSandbox
 
@@ -31,7 +43,7 @@ def evaluate_candidate(code: str, tests: list[dict[str, Any]], timeout_s: float 
             result = sandbox.execute(str(test.get("input", "")))
             actual = str(result.get("output", "")).strip()
             expected = str(test.get("expected_output", test.get("output", ""))).strip()
-            ok = bool(result.get("success", False)) and actual == expected
+            ok = matches_output(result, test)
             rows.append({
                 "test_index": index,
                 "passed": ok,

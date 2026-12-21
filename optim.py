@@ -11,7 +11,7 @@ from cpp_pipe import (
 
 
 def load_codes_from_file(file_path: str) -> List[str]:
-    """
+    r"""
     کدها را از فایل می‌خواند و به صورت لیست برمی‌گرداند
     پشتیبانی از دو فرمت:
     1. "=== Code Variant \d+ ===" (از فایل‌های phase)
