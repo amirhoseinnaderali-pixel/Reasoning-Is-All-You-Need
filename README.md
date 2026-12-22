@@ -1,78 +1,77 @@
 # CTTR-VPS
-## Collective Test-Time Reasoning for Verified Program Synthesis
+Collective Test-Time Reasoning for Verified Program Synthesis
 
-CTTR-VPS investigates whether **multi-model planning, candidate selection, and execution-based debugging** can improve the correctness of generated C++ solutions to IOI-style programming problems.
+## Research Question
 
-**Status:** The repository records a completed study. The public repository does not include the full task-level raw run archive, so aggregate accuracy claims cannot currently be independently reconstructed.
+Can multiple reasoning strategies, candidate generation, execution feedback, and debugging improve program synthesis on algorithmic problems?
 
-## How it works
+## Main Idea
 
-```text
-Problem preprocessing
-        ↓
-Multi-model planning
-        ↓
-Generate multiple C++ candidates
-        ↓
-Compile, run visible tests, and select
-        ↓
-Debug using compiler/runtime/wrong-answer feedback
-        ↓
-Final solution
+CTTR-VPS combines algorithm plans from several models, generates alternative C++ solutions, checks them with public examples, and asks for bounded repairs when visible tests fail. The final score is based on program output, not a model's opinion.
+
+For example, if a generated sum program prints `a-b` instead of `a+b`, the sandbox reports the public input and mismatched output. The model receives that visible feedback and can return a corrected program.
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    P[Problem statement] --> A[Up to three model plans]
+    A --> G[Generate candidate programs]
+    G --> V[Run public sample tests in Docker]
+    V --> S[Select the strongest candidate]
+    S --> R[One bounded refinement]
+    R --> D[Limited debugging from visible feedback]
+    D --> F[Final program]
+    F --> H[Hidden tests at final evaluation only, if supplied]
 ```
 
-The full pipeline uses additional inference-time calls rather than fine-tuning the models. Candidate correctness is evaluated by executing code, not by asking an LLM to judge its own answer.
+The committed benchmark has no hidden-test archive, so current runs score public sample cases and label them as such.
 
-## Experimental comparison
+## Methods
 
-| Arm | Method | What it tests |
-|---|---|---|
-| **A0** | Single-pass generation | One model call, no feedback |
-| **A1** | Multi-sampling | Generate 8 candidates and select using visible tests |
-| **A2** | Self-refinement | Critique and rewrite without execution feedback |
-| **A3** | Execution-based refinement | Iterative debugging using execution feedback |
-| **A4** | **CTTR-VPS** | Multi-model planning, candidate generation, objective selection, and debugging |
+| Method | Procedure |
+|---|---|
+| `baseline` | One program generation. |
+| `repeated_sampling` | Generate independent programs from one model and select with public examples. |
+| `planning` | Ask one model for an algorithm plan, then generate one program. |
+| `verification` | Generate one program and check it on public examples. |
+| `debugging` | Generate one program and allow bounded repairs from public-test feedback. |
+| `full` | Multiple model plans, candidate generation, visible-test selection, one refinement, and limited debugging. |
 
-The goal is to compare correctness against the added inference cost, not to assume that the most complex pipeline is automatically best.
+These are bounded rewrite methods, not a claim that the historical A0–A4 runs were reproduced. The original arms were A0 single-pass, A1 eight-way sampling, A2 self-refinement, A3 execution refinement, and A4 CTTR-VPS.
 
-## Benchmark and metrics
+## Experimental Setup
 
-- **Tasks:** 4 IOI-style C++ problem cases.
-- **Seeds:** 5 per task and arm in the registered design.
-- **Primary metric:** full-test correctness — passing all tests.
-- **Secondary metrics:** subtask score, pass@k, model calls, tokens, wall-clock latency, and cost proxy.
-- **Evaluation:** executable code is tested in a sandbox. Visible tests may guide selection/debugging; hidden or full-judge tests are reserved for final evaluation.
+`ioi_multi_view.json` contains 94 transformed tasks from `HumanLastCodeExam/ioi`, linked to Codeforces-hosted IOI contest problems. It has 61 public sample cases across 61 tasks and no hidden tests. The original model pools included Gemini, DeepSeek, Qwen, GPT-OSS, GLM, Kimi, and MiniMax. The editable default uses Gemini 2.5 Flash, Gemini 2.5 Pro, and Gemini 2.0 Flash.
 
-With only four distinct tasks, statistical power is limited and conclusions should be treated as exploratory.
+Each method is limited to 16 model calls, 2,048 output tokens per call, and five debugging attempts. The full method uses at most 14 calls with the default candidate count. These are maximum request limits, not equal realized token use, FLOPs, latency, or price. Provider-reported tokens are recorded for real calls; mock token counts are synthetic and never saved as research results.
 
-## Results and evidence
+Generated C++ is compiled and run only in a no-network Docker container with CPU, memory, process, and filesystem restrictions. Docker image `gcc:14` must already be present; the program does not download it.
 
-The study is recorded as completed, but the full task-level run archive is not committed publicly. For that reason, this README does not claim a numerical winner or reproduce aggregate accuracy percentages that cannot be checked from the public artifacts. The older historical files are retained as provenance and should not be confused with the current controlled comparison.
+## Results
 
-## Run
+No historical task-level result archive is tracked, and historical documents disagree. `RESEARCH_AUDIT.md` mentions A0=5%, A3=15%, and A4=25%, while `RESULTS.md` says the raw rows and denominators are unavailable and omits the numbers. Treat those figures as unverified historical summaries, not reproduced findings. Older “first four runs” and “about 80%” statements are also documentation-only. No new research results are included.
 
-Install dependencies and configure the credentials for the model backend you use:
+## How to Run
 
 ```bash
 pip install -r requirements.txt
-export GOOGLE_API_KEYS='your-key'
-export OLLAMA_API_KEYS='your-key'
+python main.py --demo
+python main.py --limit 5
+python main.py --method baseline
+python main.py --method full
+python main.py --all
+python plot.py
 ```
 
-Run a configured method and summarize saved results:
+The demo is offline, uses deterministic mock model and evaluator functions, and writes no CSV. Real runs require provider credentials in environment variables and a local Docker image. They may incur provider charges. Real CSV files are saved under `results/`; plots are made only from those files.
 
-```bash
-python scripts/run_experiment.py --config configs/cttr_vps.yaml
-python scripts/evaluate.py --results results
-```
+## Limitations
 
-Before running, check that the dataset path in the selected config exists and that the config matches the backend and budget you intend to use. Keep API keys outside the repository; never commit credentials.
+Public samples are not a hidden judge, and many tasks have no sample cases. Accuracy on public samples is not full problem correctness. The original pipeline used much larger, inconsistently documented call plans; this rewrite's smaller limits are explicit changes for bounded, understandable reruns. Model capabilities and costs differ, so equal ceilings do not make compute equal. The historical accuracy claims cannot be verified without raw outputs.
 
-## Key files
+## References
 
-- `configs/` — experiment and baseline configurations
-- `cttr_vps/` — pipeline methods, evaluation, and result schema
-- `scripts/run_experiment.py` — run a configured method
-- `scripts/evaluate.py` — summarize saved result records
-- `docs/architecture.md` and `docs/research_report.md` — implementation details and study context
-- `REPRODUCIBILITY.md` — notes for recording reproducible runs
+- Dataset: [HumanLastCodeExam/ioi](https://huggingface.co/datasets/HumanLastCodeExam/ioi)
+- Original task links are stored in the benchmark metadata and point to [Codeforces](https://codeforces.com/).
+- Historical method and artifact audit: [`docs/research_report.md`](docs/research_report.md), [`CITATION.cff`](CITATION.cff).

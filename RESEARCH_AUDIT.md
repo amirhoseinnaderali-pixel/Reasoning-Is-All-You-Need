@@ -1,57 +1,29 @@
-# Research Audit — Reasoning-Is-All-You-Need
-
-## Current empirical status
-
-The repository now records a completed CTTR-VPS empirical study. The main comparison reports 5% full-test correctness for A0 Single-pass, 15% for A3 execution refinement, and 25% for A4 CTTR-VPS, with uncertainty intervals shown in `README.md`. The study uses four task cases and is explicitly treated as exploratory.
+# Research and Evidence Audit
 
 ## Research question
 
-> How does additional inference-time computation change the probability of producing an objectively correct executable solution?
+Can collective test-time reasoning, candidate selection, execution feedback, and debugging improve objectively verified program synthesis?
 
-The architecture combines candidate generation, iterative refinement, optimization, and execution-based debugging.
+## Original contribution
 
-## What the historical project demonstrated
+The original code builds multiple views of programming tasks, requests plans from a large mixed-model pool, generates sequential groups of C++ candidates, asks models to optimize candidates, selects using public sample tests, and applies execution-feedback debugging. Its central research idea is combining inference-time reasoning with objective execution feedback rather than relying on model self-evaluation.
 
-- The repository contains an end-to-end C++ generation pipeline for IOI-style tasks.
-- The historical README reports four early fully correct runs.
-- The pipeline records intermediate code candidates and uses execution feedback during debugging.
+The source/configuration describes three planning rounds, five generation phases with 20 attempts per phase, four optimizer passes, and a multi-model debugging stage. These are requested/configured calls, not observed successful-call counts. The legacy optimizer selected the first successful response, and an older debug path examined only the first three tests. The new implementation uses a transparent 16-call cap, five candidates, one refinement, and at most five repair attempts; this is a bounded rewrite, not a reproduction of the old call plan.
 
-The legacy ~80% benchmark claim is not part of the current empirical result set and should not be interpreted as a measured success rate.
+## Benchmark
 
-## Methodological issues found
+The original preprocessing script loads `HumanLastCodeExam/ioi`. The committed `ioi_multi_view.json` has 94 task records with Codeforces-hosted contest URLs. It contains 61 public sample cases and no hidden-test archive. The four preserved case artifact sets, 14 retained planning records, and 54 labeled code variants are evidence of development, not judge outcomes.
 
-1. Hard-coded Google and Ollama credentials were present in source files.
-2. The optimizer selected the first successful model response rather than an objectively verified best candidate.
-3. The main pipeline then used candidate index 0 from the optimizer output, preserving the first-result bias.
-4. One execution-feedback path evaluated only the first three tests.
-5. The pipeline has large fixed sleeps that add wall-clock delay without being part of the algorithmic compute budget.
-6. Historical headline results are based on a very small number of completed runs.
-7. The study reports an ablation of the major pipeline components; larger compute-normalized replications remain useful future work.
+## Historical result claims
 
-## Research redesign
+One historical audit states A0=5%, A3=15%, and A4=25%; the corresponding raw rows, denominators, and uncertainty intervals are not available in Git. Other historical documents say numerical results were omitted because they could not be reconstructed. The older “first four runs” and “about 80%” statements lack judge records. These claims are preserved as unverified documentation and are not used in the rewritten evaluator.
 
-Candidate selection now uses objective execution tests before the 30-step debugger.
+The existing A0-A4 descriptions are A0 single-pass, A1 eight-candidate sampling, A2 self-refinement, A3 execution-based refinement, and A4 the full CTTR-VPS pipeline. The implementation and descriptions are not perfectly aligned: for example, the old self-refinement code regenerated answers without passing its prior answer forward. This is a methodological limitation, not silently corrected historical evidence.
 
-For reruns, the same controlled compute-budget structure should be preserved:
-- 1 candidate / 1 execution path
-- 5 candidates
-- 20 candidates
-- 20 candidates + iterative debugging
+## Current safeguards
 
-For each budget report:
-- task-level solved rate
-- test pass rate
-- number of model calls
-- execution/debug steps
-- wall-clock time
-- API cost proxy when available
-
-## Hypothesis
-
-> Increasing test-time computation should improve the probability of solving an executable programming task, with diminishing returns and increasing inference cost.
-
-This is falsifiable.
-
-## Important distinction
-
-LLM self-reported quality or consensus is not the primary metric. The primary metric is whether the generated program passes an objective verifier.
+- Only public examples are supplied to candidate selection and debugging.
+- Hidden tests, if a future dataset supplies them explicitly, are evaluated after reasoning is complete.
+- The current dataset has no hidden tests, so new runs measure public-sample agreement only.
+- Generated C++ is evaluated only in a restricted Docker container.
+- Real provider usage is taken from provider-reported token counts; offline demo usage is synthetic.

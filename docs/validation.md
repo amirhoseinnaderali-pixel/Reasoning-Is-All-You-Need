@@ -1,18 +1,7 @@
-# Validation Status
+# Validation
 
-Date: 2026-10-01
+The offline test suite uses deterministic mock model responses and mocked container results. It checks all methods, call and token accounting, call/debug limits, public/hidden test separation, wrong outputs, compile errors, timeouts, CSV summaries, plotting, and the synthetic demo.
 
-## Completed
-- Offline Python compile check of the harness test subset passed.
-- Offline pytest smoke test: 2 tests passed.
-- Offline C++17 objective-verification smoke test: a correct candidate passed 2/2 supplied tests; an incorrect candidate passed 0/2.
-- Regression test added for objective candidate selection so a later fully verified candidate is not displaced by the first partial candidate.
+Real generated code is never executed on the host. Docker checks use `--network=none`, a read-only container filesystem, a read-only mount for execution, memory/CPU/process limits, and `--pull=never`.
 
-## Current runtime validation
-
-- A new real-LLM benchmark rerun was not performed from this runtime because no provider credentials are available here.
-- The GitHub Actions workflow exists, but this environment currently reports no workflow run/status for the PR commit, so CI success is not claimed.
-- This runtime limitation is separate from the completed study whose recorded benchmark results are documented in `README.md` and `RESULTS.md`.
-
-## Provider hardening
-The experiment harness now forwards provider-specific Ollama credentials through the code-generation adapter instead of silently discarding the Ollama key.
+No provider request is made by the test suite. New real runs require explicit CLI arguments, provider credentials, and a locally available `gcc:14` image.

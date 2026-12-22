@@ -91,7 +91,7 @@ The **historical 2025 artifact described in this section** does **not** preserve
 - token usage or monetary cost;
 - a compute-matched baseline comparison.
 
-The repository's `.gitignore` explicitly excludes `results/`, `experiments/runs/`, and `*.log`, and the later research audit confirms that historical headline results were based on only a very small number of completed runs.
+The original `.gitignore` excluded `results/`, `experiments/runs/`, and `*.log`; later research documents also describe a small number of completed runs.
 
 Accordingly, the historical headline statement in the old README that the “first 4 runs” were fully correct is classified here as **DOCUMENTATION ONLY**, not as a measured result.
 
@@ -102,7 +102,7 @@ Likewise, the old “~80% success” claim is **DOCUMENTATION ONLY** and is not 
 | Evidence level | Historical evidence in repository |
 |---|---|
 | **RAW EXECUTION EVIDENCE** | No preserved final judge log, score file, runtime log, or execution record was found. |
-| **DERIVED FROM RAW RESULTS** | 4 task artifact sets, 14 retained planning records, 54 labeled code variants, task mapping, and source-level pipeline configuration. |
+| **DERIVED FROM PRESERVED ARTIFACTS** | 4 task artifact sets, 14 retained planning records, 54 labeled code variants, task mapping, and source-level pipeline configuration. |
 | **HISTORICAL/EXPLORATORY** | The four-task end-to-end artifact corpus showing planning and code-generation outputs. |
 | **DOCUMENTATION ONLY** | “first 4 runs fully correct” and “~80% success” statements from the old README. |
 
@@ -126,7 +126,7 @@ However, the historical repository does not retain enough judge telemetry to mea
 
 **Historical conclusion:** the repository contains concrete evidence that CTTR-VPS was implemented and exercised on at least four IOI task cases, producing multi-model planning artifacts and a substantial set of generated C++ candidates.
 
-The old historical claim of “~80% success” is not used as the result of the current study. The current recorded results are reported in the repository README and Results documentation.
+The old historical claim of “~80% success” is not used as a result. Later research documents also contain conflicting numerical summaries, but the raw rows and denominators needed to verify them are absent. The rewritten README and Results file label these claims as unverified.
 
 A portfolio description should therefore emphasize the **research system and preserved execution artifacts**, not an unsupported accuracy number.
 
@@ -138,7 +138,7 @@ A portfolio description should therefore emphasize the **research system and pre
 4. End-to-end runtime and token/cost telemetry are missing.
 5. The historical pipeline used changing model pools and legacy selection behavior rather than a frozen compute-normalized comparison.
 6. One historical execution-feedback path inspected only the first three supplied tests.
-7. Historical artifacts come from a legacy pipeline whose source was subsequently hardened; the current recorded EXP-001 results are reported separately from those historical artifacts.
+7. Later research documents contain unverified numerical summaries; no task-level archive is available to reconcile them with the historical artifact corpus.
 8. The preserved artifact timestamp is the original repository upload date, 2025-11-16; it should not be presented as the exact execution date of every API/model call.
 
 ## Portfolio Interpretation

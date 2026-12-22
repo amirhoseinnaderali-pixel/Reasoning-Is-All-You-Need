@@ -3,8 +3,7 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-pipeline_results*/
-
-results/
-experiments/runs/
+results/*.csv
+results/*.png
+results/*.json
 *.log

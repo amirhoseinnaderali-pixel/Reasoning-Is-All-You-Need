@@ -1,25 +1,9 @@
-# Result Schema v1.0
+# CSV Result Fields
 
-Each run writes a machine-readable result.json.
+Each experiment writes one row per problem and method:
 
-Required fields:
-- experiment_id
-- problem_id
-- method
-- models
-- candidate_count
-- model_calls
-- compiled
-- tests_passed
-- tests_failed
-- total_tests
-- solved
-- latency_ms
-- memory_mb
-- verification_attempts
-- error_type
-- wall_time_seconds
-- config
-- events
+`problem_id`, `method`, `model`, `correct`, `evaluation_split`, `input_tokens`, `output_tokens`, `total_tokens`, `model_calls`, `candidates`, `debug_attempts`, `debug_initially_failed`, `debug_repaired`, `runtime`, `seed`, and `status`.
 
-The solved flag means only that the final candidate passed every supplied test and at least one supplied test existed. It must not be described as hidden/full-judge acceptance without a full judge.
+`correct` is blank when no test cases are available. `evaluation_split` is `hidden` only when a dataset explicitly supplies hidden cases; otherwise it is `public_samples` or `none`. Public-sample correctness is not a hidden-judge result.
+
+Debugging success is the number of initially failing programs repaired to pass all available visible tests divided by the number of initially failing programs for which debugging was attempted. Summary output prints both counts.

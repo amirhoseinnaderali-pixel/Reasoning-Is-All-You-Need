@@ -1,20 +1,20 @@
-# Results
+# Results and Evidence
 
-## Recorded experimental study
+## Historical material
 
-The repository records a completed CTTR-VPS study on four IOI-style task cases, with objective execution-based correctness as the primary evaluation.
+The repository's historical audit mentions A0 single-pass at 5%, A3 execution refinement at 15%, and A4 CTTR-VPS at 25%. The `RESULTS.md` from the prior research-harness revision states that task-level rows and denominators are unavailable and therefore omits those numbers. The audit also refers to uncertainty intervals in the README, but no such intervals are present in the tracked README.
 
-The public repository does not contain the task-level raw execution archive needed to independently reconstruct every aggregate percentage in the historical summary. To avoid publishing an internally unreconciled denominator or derived percentage, the numerical result tables are intentionally omitted from this public file.
+These conflicting summaries are retained as provenance, not accepted as independently verified measurements. The older claims that the first four runs were correct and that success was about 80% are explicitly documented in the historical report as unsupported by judge records.
 
-### What is publicly established
+## Evidence available in Git
 
-- The experiment definition contains five arms: single-pass, multi-sample, self-refinement, execution-based refinement, and the full CTTR-VPS pipeline.
-- Evaluation is execution-based rather than LLM-judge-based.
-- The project explicitly separates the current study from the older historical artifact corpus.
-- The older historical "~80% success" statement is not treated as a measured benchmark result.
+- 94 transformed task records from the `HumanLastCodeExam/ioi` source dataset; 61 have public sample cases.
+- Four historical planning files containing 14 retained plan records.
+- Four generated-code files containing 54 labeled code variants.
+- Original A0-A4 descriptions, configurations, source code, and research reports in Git history.
 
-### Reproducibility boundary
+These artifacts show that the pipeline was developed and exercised. They do not establish hidden-test accuracy, exact API calls, tokens, runtime, or a compute-matched comparison. No task-level raw experiment CSV or judge archive is tracked.
 
-For a new run, record the git SHA, task ID, candidate budget, debugging budget, test-set identifier, model list, timestamp, model calls, runtime, and objective verification outcomes.
+## Rewritten implementation
 
-The current public repository should be treated as a methodological and provenance record rather than a source from which task-level aggregate percentages can be recomputed.
+No new research experiment has been run for this rewrite. The offline demo is synthetic, is labeled in its output, and does not create result files. Newly executed experiments write real measurements to timestamped CSV files; no historical values are inserted into evaluation code.

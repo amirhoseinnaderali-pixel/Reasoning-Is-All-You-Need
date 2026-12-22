@@ -1,9 +1,5 @@
 # Research Positioning
 
-## Existing ideas
-The repository combines established technique families: sampled generation, multi-model reasoning, iterative refinement, execution-based checking, optimization, and test-time compute scaling.
+The project combines established ideas: repeated generation, model collaboration, planning, iterative refinement, and execution-based checking. Its research question is whether these strategies improve objective program correctness under explicit inference-time limits.
 
-## Potential research contribution
-The testable contribution is not the claim that many models are inherently better. The research question is whether structured additional test-time computation improves objective task success under matched budgets, and which component causes any observed change.
-
-The repository now contains a completed controlled empirical study. Broader novelty and superiority claims still require a literature-grounded comparison and larger independent replications.
+The historical contribution is an implemented multi-model C++ synthesis pipeline and preserved planning/code artifacts. Available Git history does not contain the raw judge records needed to establish an accuracy improvement or compare methods at matched realized compute. The rewritten repository therefore presents a reproducible method and honest evidence boundary, not a claim of superiority or novelty.
